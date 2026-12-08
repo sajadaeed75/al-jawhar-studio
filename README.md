@@ -8,7 +8,7 @@ AL-JAWHAR Studio is an early-stage Adobe After Effects CEP panel for building ed
 
 - Windows 10 or later for the included CEP installation script
 - Adobe After Effects 2022 or later for live host integration
-- Node.js 20 or later and npm for development and builds
+- Node.js 22.12+, 24.x, or 26+ and npm for development and builds
 
 You can run the web preview and core tests without installing After Effects.
 
