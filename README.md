@@ -2,7 +2,7 @@
 
 AL-JAWHAR Studio is an early-stage Adobe After Effects CEP panel for building editable commercial scenes and backgrounds with native After Effects layers. The repository currently contains the studio shell, host bridge, diagnostics, scene catalog and collection model, five scene definitions, and ten background presets.
 
-> **Project status:** Foundation / early development. Scenes and backgrounds are the active milestone. Audio processing, subject cutout, VFX, and AI generation are planned and are not implemented. Browser preview does not execute After Effects actions. Live integration has not been verified across supported After Effects versions; treat compatibility as experimental.
+> **Project status:** Foundation / early development. Scenes and backgrounds are the active milestone. Audio processing, subject cutout, VFX, and AI generation are planned and are not implemented. Live integration has been manually verified in After Effects 2025; other supported versions have not been verified. Browser preview does not execute After Effects actions.
 
 ## Requirements
 
@@ -27,6 +27,7 @@ Open the Vite URL printed in the terminal to explore the browser preview. Host-o
 npm test
 npm run typecheck
 npm run build
+npm audit --audit-level=high
 ```
 
 The production build is written to `dist/`. Run the test and build commands locally before submitting changes; GitHub Actions runs the same checks on Windows for pull requests and pushes to `main`.
