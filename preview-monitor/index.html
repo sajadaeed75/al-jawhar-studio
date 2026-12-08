@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AL-JAWHAR — شاشة مراقبة البناء والمعاينة الكاملة</title>
+  <style>
+    :root {
+      --bg: #090a0d;
+      --surface: #111319;
+      --surface-2: #171a22;
+      --border: rgba(255, 255, 255, 0.08);
+      --gold: #d4af64;
+      --gold-soft: rgba(212, 175, 100, 0.14);
+      --text: #f3f4f6;
+      --muted: #8e96a4;
+      --ok: #34d399;
+      --pending: #525968;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top left, rgba(212,175,100,0.08), transparent 45%), var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', Tahoma, system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(17, 19, 25, 0.85);
+      backdrop-filter: blur(10px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .gem {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(212,175,100,0.28), rgba(212,175,100,0.06));
+      border: 1px solid rgba(212,175,100,0.45);
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .brand h1 { font-size: 16px; letter-spacing: 0.08em; font-weight: 600; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .badge.complete {
+      border-color: rgba(52, 211, 153, 0.4);
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--ok);
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(212,175,100,0.4);
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+    .btn.visible { display: inline-flex; align-items: center; gap: 6px; }
+    main {
+      flex: 1;
+      padding: 24px 28px;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 20px;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .progress-hero {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .percent {
+      font-size: 46px;
+      font-weight: 700;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #1b1f29;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #b88b3c, #e5c47b);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .stages { display: flex; flex-direction: column; gap: 10px; }
+    .stage {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      transition: border-color 0.25s;
+    }
+    .stage.done { border-color: rgba(52, 211, 153, 0.28); }
+    .dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      margin-top: 2px;
+      background: rgba(82, 89, 104, 0.25);
+      color: var(--muted);
+    }
+    .stage.done .dot {
+      background: rgba(52, 211, 153, 0.18);
+      color: var(--ok);
+    }
+    .stage-title { font-size: 13px; font-weight: 600; }
+    .stage-sub { font-size: 11px; color: var(--muted); margin-top: 3px; direction: ltr; text-align: right; }
+    .preview-pane {
+      padding: 0;
+      overflow: hidden;
+      min-height: 620px;
+    }
+    .preview-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    .preview-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: #060709;
+    }
+    .waiting-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px;
+      gap: 14px;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 520px;
+      margin-top: 10px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .stat b { font-size: 22px; color: var(--text); display: block; }
+    .stat span { font-size: 11px; color: var(--muted); }
+    .file-list {
+      width: 100%;
+      max-width: 520px;
+      text-align: left;
+      direction: ltr;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      color: #a9b1c2;
+      max-height: 210px;
+      overflow: auto;
+      line-height: 1.6;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      min-height: 640px;
+      border: none;
+      display: none;
+    }
+    iframe.active { display: block; }
+    body.fullscreen-studio main {
+      grid-template-columns: 1fr;
+      max-width: 100%;
+      padding: 0;
+    }
+    body.fullscreen-studio .telemetry-col { display: none; }
+    body.fullscreen-studio .preview-pane { border-radius: 0; border: none; min-height: calc(100vh - 67px); }
+    body.fullscreen-studio iframe { min-height: calc(100vh - 115px); }
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="gem">◈</div>
+      <div>
+        <h1>AL-JAWHAR STUDIO — شاشة البناء الحية</h1>
+        <p>مراقبة حقيقية لتقدم البناء من 0% حتى 100% وتشغيل المعاينة الكاملة</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="statusBadge" class="badge">جاري التهيئة — 0%</span>
+      <button id="toggleFullBtn" class="btn">تكبير استوديو المعاينة الكاملة ⛶</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card telemetry-col">
+      <div class="progress-hero">
+        <div>
+          <div style="font-size:12px;color:var(--muted)">نسبة إنجاز الأساس الهندسي</div>
+          <div style="font-size:13px;margin-top:4px;color:var(--text)" id="stageHeadline">بدء الفحص والتحضير...</div>
+        </div>
+        <div class="percent" id="percentText">0%</div>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+      <div class="stages" id="stagesList"></div>
+    </section>
+
+    <section class="card preview-pane">
+      <div class="preview-header">
+        <span id="previewTitle">معاينة حية لملفات البناء — Live Build Telemetry</span>
+        <span style="font-size:11px;color:var(--muted)" id="lastUpdated">تحديث تلقائي كل 0.8 ثانية</span>
+      </div>
+      <div class="preview-body">
+        <div class="waiting-box" id="waitingBox">
+          <div style="font-size:18px;font-weight:600;color:var(--gold)">بناء نواة AL-JAWHAR جاري الآن</div>
+          <div style="font-size:13px;color:var(--muted);max-width:460px">
+            ستظهر واجهة AL-JAWHAR التفاعلية الكاملة هنا تلقائياً فور اكتمال الحزمة النهائية (100%).
+          </div>
+          <div class="stats-row">
+            <div class="stat"><b id="cntDocs">0</b><span>ملفات التوثيق</span></div>
+            <div class="stat"><b id="cntJsx">0</b><span>ملفات ExtendScript</span></div>
+            <div class="stat"><b id="cntSrc">0</b><span>وحدات الواجهة والنواة</span></div>
+          </div>
+          <div class="file-list" id="fileList">Waiting for project files...</div>
+        </div>
+        <iframe id="studioFrame" src="about:blank" title="AL-JAWHAR Studio Live Preview"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const percentText = document.getElementById('percentText');
+    const barFill = document.getElementById('barFill');
+    const stagesList = document.getElementById('stagesList');
+    const statusBadge = document.getElementById('statusBadge');
+    const stageHeadline = document.getElementById('stageHeadline');
+    const waitingBox = document.getElementById('waitingBox');
+    const studioFrame = document.getElementById('studioFrame');
+    const previewTitle = document.getElementById('previewTitle');
+    const toggleFullBtn = document.getElementById('toggleFullBtn');
+    const cntDocs = document.getElementById('cntDocs');
+    const cntJsx = document.getElementById('cntJsx');
+    const cntSrc = document.getElementById('cntSrc');
+    const fileList = document.getElementById('fileList');
+
+    let studioLoaded = false;
+
+    toggleFullBtn.addEventListener('click', () => {
+      document.body.classList.toggle('fullscreen-studio');
+      toggleFullBtn.textContent = document.body.classList.contains('fullscreen-studio')
+        ? 'إظهار شريط مراحل البناء ◫'
+        : 'تكبير استوديو المعاينة الكاملة ⛶';
+    });
+
+    async function poll() {
+      try {
+        const res = await fetch('/api/status', { cache: 'no-store' });
+        const data = await res.json();
+
+        percentText.textContent = `${data.percent}%`;
+        barFill.style.width = `${data.percent}%`;
+
+        cntDocs.textContent = data.counts.docs;
+        cntJsx.textContent = data.counts.jsx;
+        cntSrc.textContent = data.counts.src;
+
+        fileList.textContent = data.recentFiles.length
+          ? data.recentFiles.join('\n')
+          : 'Initializing workspace...';
+
+        const activeStage = data.stages.find((s) => !s.done);
+        stageHeadline.textContent = activeStage
+          ? activeStage.titleAr
+          : 'اكتمل البناء والتحقق بنجاح 100%';
+
+        statusBadge.textContent = data.percent >= 100 ? 'مكتمل — 100%' : `قيد البناء — ${data.percent}%`;
+        statusBadge.className = data.percent >= 100 ? 'badge complete' : 'badge';
+
+        stagesList.innerHTML = data.stages
+          .map(
+            (s) => `
+            <div class="stage ${s.done ? 'done' : ''}">
+              <div class="dot">${s.done ? '✓' : '•'}</div>
+              <div>
+                <div class="stage-title">${s.titleAr} (${s.weight}%)</div>
+                <div class="stage-sub">${s.artifact}</div>
+              </div>
+            </div>`
+          )
+          .join('');
+
+        if (data.readyForStudioPreview && data.percent >= 100 && !studioLoaded) {
+          studioLoaded = true;
+          waitingBox.style.display = 'none';
+          studioFrame.src = '/studio/';
+          studioFrame.classList.add('active');
+          toggleFullBtn.classList.add('visible');
+          previewTitle.textContent = 'AL-JAWHAR Studio — المعاينة الكاملة الحية (100%)';
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    poll();
+    setInterval(poll, 800);
+  </script>
+</body>
+</html>
